@@ -185,26 +185,24 @@ module Katalyst
                 ), &)
     end
 
-    # Generates a column from datetime values rendered using I18n.l.
-    # The default format is :default, can be configured or overridden.
+    # Formats timestamps with I18n.l using Tables.config.datetime_format by default.
     #
     # @param column [Symbol] the column's name, called as a method on the record
     # @param label [String|nil] the label to use for the column header
     # @param heading [boolean] if true, data cells will use `th` tags
-    # @param format [Symbol] the I18n datetime format to use when rendering
-    # @param relative [Boolean] if true, the datetime may be(if today) shown as a relative date/time
+    # @param format [Symbol, String] an I18n time format name or a format string
+    # @param relative [Boolean] if true, show today's timestamps as relative times with the formatted time in the title
     # @param ** [Hash] HTML attributes to be added to column cells
     # @param & [Proc] optional block to alter the cell content
     #
-    # If a block is provided, it will be called with the date time cell component as an argument.
-    # @yieldparam cell [Katalyst::Tables::Cells::DateTimeComponent] the cell component
+    # @yieldparam cell [Katalyst::Tables::Cells::TimeComponent] the cell component whose value is a Time or nil
     #
     # @return [void]
     #
     # @example Render a datetime column describing when the record was created
     #   <% row.datetime :created_at %> # => <td>29 Feb 2024, 5:00pm</td>
     def datetime(column, label: nil, heading: false, format: Tables.config.datetime_format, relative: true, **, &)
-      with_cell(Tables::Cells::DateTimeComponent.new(
+      with_cell(Tables::Cells::TimeComponent.new(
                   collection:, row:, column:, record:, label:, heading:, format:, relative:, **,
                 ), &)
     end

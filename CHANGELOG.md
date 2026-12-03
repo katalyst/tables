@@ -1,3 +1,8 @@
+## [3.16.1]
+
+* Fix `row.datetime` so `%Z` displays the time zone abbreviation when available (e.g. `ACDT`). Use `%:z` for a numeric offset (e.g. `+10:30`).
+  * Blocks now receive a `Katalyst::Tables::Cells::TimeComponent` in place of `DateTimeComponent`. Non-nil `cell.value` results are now `Time` objects.
+
 ## [3.16.0]
 
 * Selections can be described in action buttons, e.g. "Download 2 people" (#130)

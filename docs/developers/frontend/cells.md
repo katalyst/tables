@@ -8,8 +8,8 @@ nav_order: 1
 
 # Cells
 
-If you do not provide a value when you call the cell builder, the attribute you provide will be retrieved from the 
-current item and the result will be rendered in the table cell. This is often all you need to do, but if you do want 
+If you do not provide a value when you call the cell builder, the attribute you provide will be retrieved from the
+current item and the result will be rendered in the table cell. This is often all you need to do, but if you do want
 to customize the value you can pass a block instead:
 
 ```erb
@@ -31,11 +31,11 @@ In the context of the block you have access to the cell component if you simply 
 
 All cells support the following arguments, as documented in `Katalyst::TableComponent`.
 
- * `column`: `[Symbol]` the column's name, called as a method on the record
- * `label`: `[String|nil]` the label to use for the column header
- * `heading`: `[boolean]` if true, data cells will use `th` tags
- * `**`: `[Hash]` HTML attributes to be added to cell tags
- * If a block is provided, it will be called a the cell component as an argument
+* `column`: `[Symbol]` the column's name, called as a method on the record
+* `label`: `[String|nil]` the label to use for the column header
+* `heading`: `[boolean]` if true, data cells will use `th` tags
+* `**`: `[Hash]` HTML attributes to be added to cell tags
+* If you provide a block, it receives the cell component as an argument
 
 You can also update `html_attributes` on the cell builder, similar to the row builder, see
 [HTML attributes](html-attributes) for details.
@@ -66,8 +66,8 @@ Generates a column from boolean values rendered as "Yes" or "No".
 Generates a column from date values rendered using `I18n.l`.
 The default format is `:default`, can be configured or overridden.
 
- * `format`: [Symbol] the I18n date format to use when rendering
- * `relative`: [Boolean] if true, the date may be shown as a relative date (if within 5 days)
+* `format`: [Symbol] the I18n date format to use when rendering
+* `relative`: [Boolean] if true, the date may be shown as a relative date (if within 5 days)
 
 ```erb
 <% row.date :created_at %> # => <td>29 Feb 2024</td>
@@ -75,14 +75,19 @@ The default format is `:default`, can be configured or overridden.
 
 ### `datetime`
 
-Generates a column from datetime values rendered using `I18n.l`.
-The default format is `:default`, can be configured or overridden.
+Formats timestamps with `I18n.l`. In a block, `cell.value` returns a `Time` or `nil`.
 
- * `format`: [Symbol] the I18n datetime format to use when rendering
- * `relative`: [Boolean] if true, the datetime may be(if today) shown as a relative date/time
- 
+* `format`: [Symbol, String] an I18n time format name or a format string. Defaults to
+  `Katalyst::Tables.config.datetime_format` (initially `:default`).
+* `relative`: [Boolean] defaults to `true`. Today's timestamps show relative text such as “About 1 hour ago” with the
+  formatted time in the cell's `title`. Set to `false` to always show the formatted time.
+
+Use `%Z` for the time zone abbreviation when available, or `%:z` for the numeric UTC offset.
+For example, in Adelaide during daylight saving time, the same timestamp can appear in either format.
+
 ```erb
-   <% row.datetime :created_at %> # => <td>29 Feb 2024, 5:00pm</td>
+<% row.datetime :created_at, relative: false, format: "%d/%m/%Y %H:%M %Z" %> # => <td>04/12/2026 10:00 ACDT</td>
+<% row.datetime :created_at, relative: false, format: "%d/%m/%Y %H:%M %:z" %> # => <td>04/12/2026 10:00 +10:30</td>
 ```
 
 ### `enum`
@@ -108,13 +113,14 @@ Generates a column from numeric values formatted appropriately.
 * `options`: [Hash] options to be passed to `number_to_<format>`
 
 Supports Rails' built in number formatters, i.e.
-  * `phone`: `ActiveSupport::NumberHelper#number_to_phone`
-  * `currency`: `ActiveSupport::NumberHelper#number_to_currency`
-  * `percentage`: `ActiveSupport::NumberHelper#number_to_percentage`
-  * `delimited`: `ActiveSupport::NumberHelper#number_to_delimited`
-  * `rounded`: `ActiveSupport::NumberHelper#number_to_rounded`
-  * `human_size`: `ActiveSupport::NumberHelper#number_to_human_size`
-  * `human`: `ActiveSupport::NumberHelper#number_to_human`
+
+* `phone`: `ActiveSupport::NumberHelper#number_to_phone`
+* `currency`: `ActiveSupport::NumberHelper#number_to_currency`
+* `percentage`: `ActiveSupport::NumberHelper#number_to_percentage`
+* `delimited`: `ActiveSupport::NumberHelper#number_to_delimited`
+* `rounded`: `ActiveSupport::NumberHelper#number_to_rounded`
+* `human_size`: `ActiveSupport::NumberHelper#number_to_human_size`
+* `human`: `ActiveSupport::NumberHelper#number_to_human`
 
 ```erb
 <% row.number :comment_count %> # => <td>0</td>
@@ -131,7 +137,7 @@ Generates a column from numeric values rendered using `number_to_currency`.
 ```
 
 ### `rich_text`
- 
+
 Generates a column for displaying HTML markup.
 
 This cell assumes that the model will return HTML-safe content.
