@@ -85,6 +85,9 @@ The default format is `:default`, can be configured or overridden.
    <% row.datetime :created_at %> # => <td>29 Feb 2024, 5:00pm</td>
 ```
 
+Time zone information is rendered using the relevant code where available (e.g. "ACST").
+To use a numeric offset instead, format the value using an explicit cast `#to_datetime` in the block. 
+
 ### `enum`
 
 Generates a column from an enum value rendered as a tag.
