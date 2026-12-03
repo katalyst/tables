@@ -17,7 +17,7 @@ module Katalyst
         end
 
         def value
-          super&.to_datetime
+          super&.to_time
         end
 
         def rendered_value
@@ -45,10 +45,10 @@ module Katalyst
           return "" if value.blank?
 
           if today?
-            if value > DateTime.current
-              "#{distance_of_time_in_words(value, DateTime.current)} from now".capitalize
+            if value > Time.current
+              "#{distance_of_time_in_words(value, Time.current)} from now".capitalize
             else
-              "#{distance_of_time_in_words(value, DateTime.current)} ago".capitalize
+              "#{distance_of_time_in_words(value, Time.current)} ago".capitalize
             end
           else
             absolute_time

@@ -17,7 +17,7 @@ RSpec.describe Katalyst::Tables::Cells::DateTimeComponent do
 
   it "renders column data" do
     expect(data).to match_html(<<~HTML)
-      <td data-cell-type="datetime" title="#{I18n.l(collection.first.created_at.to_datetime, format: :default)}">Less than a minute ago</td>
+      <td data-cell-type="datetime" title="#{I18n.l(collection.first.created_at.to_time, format: :default)}">Less than a minute ago</td>
     HTML
   end
 
@@ -32,7 +32,7 @@ RSpec.describe Katalyst::Tables::Cells::DateTimeComponent do
 
     it "renders data with html_options" do
       expect(data).to match_html(<<~HTML)
-        <td id="ID" data-cell-type="datetime" class="CLASS" style="style" data-foo="bar" aria-label="LABEL" title="#{I18n.l(collection.first.created_at.to_datetime, format: :default)}">Less than a minute ago</td>
+        <td id="ID" data-cell-type="datetime" class="CLASS" style="style" data-foo="bar" aria-label="LABEL" title="#{I18n.l(collection.first.created_at.to_time, format: :default)}">Less than a minute ago</td>
       HTML
     end
   end
@@ -48,7 +48,7 @@ RSpec.describe Katalyst::Tables::Cells::DateTimeComponent do
 
     it "renders data without label" do
       expect(data).to match_html(<<~HTML)
-        <td data-cell-type="datetime" title="#{I18n.l(collection.first.created_at.to_datetime, format: :default)}">Less than a minute ago</td>
+        <td data-cell-type="datetime" title="#{I18n.l(collection.first.created_at.to_time, format: :default)}">Less than a minute ago</td>
       HTML
     end
   end
@@ -84,7 +84,7 @@ RSpec.describe Katalyst::Tables::Cells::DateTimeComponent do
 
     it "renders the custom data" do
       expect(data).to match_html(<<~HTML)
-        <td data-cell-type="datetime" title="#{I18n.l(collection.first.created_at.to_datetime, format: :default)}"><span>Less than a minute ago</span></td>
+        <td data-cell-type="datetime" title="#{I18n.l(collection.first.created_at.to_time, format: :default)}"><span>Less than a minute ago</span></td>
       HTML
     end
   end
@@ -100,7 +100,7 @@ RSpec.describe Katalyst::Tables::Cells::DateTimeComponent do
 
     it "allows block to access value" do
       expect(data).to match_html(<<~HTML)
-        <td data-cell-type="datetime" title="#{I18n.l(collection.first.created_at.to_datetime, format: :default)}"><span>#{I18n.l(collection.first.created_at.to_datetime, format: :short)}</span></td>
+        <td data-cell-type="datetime" title="#{I18n.l(collection.first.created_at.to_time, format: :default)}"><span>#{I18n.l(collection.first.created_at.to_time, format: :short)}</span></td>
       HTML
     end
   end
@@ -110,7 +110,7 @@ RSpec.describe Katalyst::Tables::Cells::DateTimeComponent do
 
     it "renders column data" do
       expect(data).to match_html(<<~HTML)
-        <td data-cell-type="datetime">#{I18n.l(collection.first.created_at.to_datetime, format: :default)}</td>
+        <td data-cell-type="datetime">#{I18n.l(collection.first.created_at.to_time, format: :default)}</td>
       HTML
     end
   end
@@ -120,7 +120,27 @@ RSpec.describe Katalyst::Tables::Cells::DateTimeComponent do
 
     it "renders column data" do
       expect(data).to match_html(<<~HTML)
-        <td data-cell-type="datetime" title="#{I18n.l(collection.first.created_at.to_datetime, format: :default)}">About 1 hour from now</td>
+        <td data-cell-type="datetime" title="#{I18n.l(collection.first.created_at.to_time, format: :default)}">About 1 hour from now</td>
+      HTML
+    end
+  end
+
+  context "with a time zone" do
+    let(:collection) do
+      create_list(:resource, 1, count: 1, created_at: Time.new(2026, 12, 4, 10, 30, 0, "+11:00"))
+    end
+
+    let(:rendered) do
+      render_inline(table) { |row| row.datetime(:created_at, relative: false, format: "%d/%m/%Y %H:%M %Z") }
+    end
+
+    around do |example|
+      Time.use_zone("Adelaide") { example.run }
+    end
+
+    it "preserves the time zone code" do
+      expect(data).to match_html(<<~HTML)
+        <td data-cell-type="datetime">04/12/2026 10:00 ACDT</td>
       HTML
     end
   end
