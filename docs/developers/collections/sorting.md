@@ -38,6 +38,26 @@ You can also add sorting to non-attribute columns by defining a scope prefixed w
 scope :order_by_status, ->(direction) { ... }
 ```
 
+A scope that sorts by an association should refer to it by name, as association filters do. Rails then uses one join
+under the association's name whether or not a filter is applied. Hash and string references do this automatically:
+
+```ruby
+scope :order_by_parent, ->(direction) { joins(:parent).order(parent: { name: direction }) }
+```
+
+Arel expressions need the reference made explicitly, as an SQL literal, and the table aliased to the association name:
+
+```ruby
+scope :order_by_parent, ->(direction) do
+  joins(:parent)
+    .references(Arel.sql("parent"))
+    .order(Parent.arel_table.alias(:parent)[:name].lower.public_send(direction).nulls_last)
+end
+```
+
+Using `Parent.arel_table` without the alias refers to the table as `parents`, and the query fails when an association
+filter is also applied.
+
 These custom scopes can also be applied as the default sort by omitting the prefix:
 
 ```ruby

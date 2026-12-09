@@ -114,26 +114,30 @@ scope = collection.with_params(name: "Aaron").apply(Nested::Child)
 
 String filtering with associations:
 
- ```ruby
- scope = collection.with_params("parent.name": "test").apply(Nested::Child)
- # => Nested::Child.joins(:parent).where("parents.name LIKE ?", "%test%")
- ```
+```ruby
+scope = collection.with_params("parent.name": "test").apply(Nested::Child)
+# => Nested::Child.joins(:parent).references(Arel.sql("parent")).where(Parent.arel_table.alias(:parent)[:name].matches("%test%"))
+```
 
 ### Associations
 
- ```ruby
+```ruby
 scope = collection.with_params("parent.role": "teacher").apply(Nested::Child)
-# => Nested::Child.joins(:parent).merge(Parent.where(role: :teacher))
+# => Nested::Child.joins(:parent).where("parent.role" => :teacher)
 
 scope = collection.with_params("parent.active": true).apply(Nested::Child)
-# => Nested::Child.joins(:parent).merge(Parent.where(active: true))
+# => Nested::Child.joins(:parent).where("parent.active" => true)
 
 scope = collection.with_params("parent.id": "15").apply(Nested::Child)
-# => Nested::Child.joins(:parent).where("parents.id = ?", 15)
+# => Nested::Child.joins(:parent).where("parent.id" => 15)
 
 scope = collection.with_params("parent.id": [1, 2, 3]).apply(Nested::Child)
-# => Nested::Child.joins(:parent).where("parents.id IN ?", [1, 2, 3])
+# => Nested::Child.joins(:parent).where("parent.id" => [1, 2, 3])
 
 scope = collection.with_params("parent.name": "test").apply(Nested::Child)
-# => Nested::Child.joins(:parent).where("parents.name LIKE ?", "%test%")
+# => Nested::Child.joins(:parent).references(Arel.sql("parent")).where(Parent.arel_table.alias(:parent)[:name].matches("%test%"))
 ```
+
+Association filters refer to the association by name, so Rails joins the table under that name:
+`INNER JOIN "parents" "parent"`. Other scopes in the same query must refer to the association the same way, not by its
+table name (see [Sorting](sorting.md)).
