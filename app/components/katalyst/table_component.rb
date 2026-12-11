@@ -197,14 +197,14 @@ module Katalyst
     # @param & [Proc] optional block to alter the cell content
     #
     # If a block is provided, it will be called with the date time cell component as an argument.
-    # @yieldparam cell [Katalyst::Tables::Cells::DateTimeComponent] the cell component
+    # @yieldparam cell [Katalyst::Tables::Cells::TimeComponent] the cell component
     #
     # @return [void]
     #
     # @example Render a datetime column describing when the record was created
     #   <% row.datetime :created_at %> # => <td>29 Feb 2024, 5:00pm</td>
     def datetime(column, label: nil, heading: false, format: Tables.config.datetime_format, relative: true, **, &)
-      with_cell(Tables::Cells::DateTimeComponent.new(
+      with_cell(Tables::Cells::TimeComponent.new(
                   collection:, row:, column:, record:, label:, heading:, format:, relative:, **,
                 ), &)
     end

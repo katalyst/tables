@@ -5,8 +5,8 @@ module Katalyst
     module Cells
       # Formats the value as a datetime
       # @param format [String] datetime format
-      # @param relative [Boolean] if true, the datetime may be(if today) shown as a relative date/time
-      class DateTimeComponent < CellComponent
+      # @param relative [Boolean] if true, the date and time may be (if today) shown as a relative date/time
+      class TimeComponent < CellComponent
         include ActionView::Helpers::DateHelper
 
         def initialize(format:, relative:, **)
@@ -17,7 +17,7 @@ module Katalyst
         end
 
         def value
-          super&.to_datetime
+          super&.to_time
         end
 
         def rendered_value
@@ -45,10 +45,10 @@ module Katalyst
           return "" if value.blank?
 
           if today?
-            if value > DateTime.current
-              "#{distance_of_time_in_words(value, DateTime.current)} from now".capitalize
+            if value > Time.current
+              "#{distance_of_time_in_words(value, Time.current)} from now".capitalize
             else
-              "#{distance_of_time_in_words(value, DateTime.current)} ago".capitalize
+              "#{distance_of_time_in_words(value, Time.current)} ago".capitalize
             end
           else
             absolute_time
